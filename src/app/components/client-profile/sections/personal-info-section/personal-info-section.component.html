@@ -1,0 +1,88 @@
+<div class="step-content">
+  <div class="step-header">
+    <div class="step-icon bg-coral">
+      <svg viewBox="0 0 24 24" fill="white" stroke="none" style="width: 56px; height: 56px;">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+    </div>
+    <div class="step-header-content">
+      <h2>Informations personnelles</h2>
+      <p>Commencez par nous en dire un peu plus sur vous</p>
+    </div>
+  </div>
+
+  <div class="form-fields" [formGroup]="profileForm">
+    <div class="form-group">
+      <label class="form-label">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+          <circle cx="12" cy="12" r="1"></circle>
+          <path d="M12 1v6m0 6v6"></path>
+          <circle cx="12" cy="12" r="9"></circle>
+        </svg>
+        Quel est votre âge ? *
+      </label>
+      <input
+        type="number"
+        class="form-input"
+        formControlName="age"
+        placeholder="Ex: 25"
+        [class.error]="profileForm.get('age')?.invalid && profileForm.get('age')?.touched"
+      />
+      <span class="error-text" *ngIf="profileForm.get('age')?.invalid && profileForm.get('age')?.touched">
+        Veuillez entrer votre âge
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+          <path d="M12 6v6l4.25 2.52"></path>
+        </svg>
+        Votre sexe *
+      </label>
+      <div class="radio-group">
+        <label class="radio-option" [class.selected]="profileForm.get('sexe')?.value === 'Homme'">
+          <input type="radio" formControlName="sexe" value="Homme">
+          <svg class="radio-icon" viewBox="0 0 24 24" fill="currentColor" style="width: 42px; height: 42px;">
+            <circle cx="10" cy="8" r="4"></circle>
+            <path d="M10 14c-4 0-6 2-6 2v3h12v-3s-2-2-6-2z"></path>
+            <line x1="17" y1="3" x2="17" y2="10" stroke="currentColor" stroke-width="2" fill="none"></line>
+            <line x1="21" y1="6.5" x2="13" y2="6.5" stroke="currentColor" stroke-width="2" fill="none"></line>
+          </svg>
+          <span class="radio-text">Homme</span>
+        </label>
+        <label class="radio-option" [class.selected]="profileForm.get('sexe')?.value === 'Femme'">
+          <input type="radio" formControlName="sexe" value="Femme">
+          <svg class="radio-icon" viewBox="0 0 24 24" fill="currentColor" style="width: 42px; height: 42px;">
+            <circle cx="10" cy="8" r="4"></circle>
+            <path d="M10 14c-4 0-6 2-6 2v3h12v-3s-2-2-6-2z"></path>
+            <line x1="17" y1="6" x2="17" y2="18" stroke="currentColor" stroke-width="2" fill="none"></line>
+            <line x1="14" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" fill="none"></line>
+          </svg>
+          <span class="radio-text">Femme</span>
+        </label>
+      </div>
+      <span class="error-text" *ngIf="profileForm.get('sexe')?.invalid && profileForm.get('sexe')?.touched">
+        Veuillez sélectionner votre sexe
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        Votre niveau d'activité physique
+      </label>
+      <select class="form-input" formControlName="niveauActivite">
+        <option value="">Choisissez votre niveau</option>
+        <option *ngFor="let option of niveauActiviteOptions" [value]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </div>
+  </div>
+</div>
