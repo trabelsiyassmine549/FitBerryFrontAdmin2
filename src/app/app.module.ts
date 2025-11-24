@@ -6,15 +6,18 @@ import { RouterModule } from '@angular/router';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+
+// Standalone components
 import { ArticleListComponent } from './components/article-list/article-list.component';
 import { ArticleFormComponent } from './components/article-form/article-form.component';
 import { LoginComponent } from './components/login/login.component';
 import { RegisterComponent } from './components/register/register.component';
 import { ClientProfileComponent } from './components/client-profile/client-profile.component';
+import { AdminDashboardComponent } from './components/admin/admin-dashboard/admin-dashboard.component';
 
 @NgModule({
   declarations: [
-    AppComponent,  // AppComponent doit être dans declarations car il n'est pas standalone
+    AppComponent // seul composant NON-standalone
   ],
   imports: [
     BrowserModule,
@@ -22,10 +25,11 @@ import { ClientProfileComponent } from './components/client-profile/client-profi
     ReactiveFormsModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule,  // Important pour router-outlet
-    
-    // Les autres composants standalone
-    LoginComponent,      
+    RouterModule,
+
+    // Standalone components
+    AdminDashboardComponent,
+    LoginComponent,
     RegisterComponent,
     ClientProfileComponent,
     ArticleListComponent,
@@ -34,4 +38,4 @@ import { ClientProfileComponent } from './components/client-profile/client-profi
   providers: [],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {}

@@ -1,0 +1,149 @@
+<div class="form-page">
+  <!-- Header -->
+  <header class="form-header">
+    <button class="back-btn" (click)="onCancel()">
+      <span>←</span> Back to Users
+    </button>
+    <div class="header-content">
+      <div class="header-icon">👤</div>
+      <div>
+        <h1>{{ pageTitle() }}</h1>
+        <p>Fill in the user information</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification -->
+  <div *ngIf="showNotification()" class="notification" [class]="showNotification()?.type">
+    {{ showNotification()?.message }}
+  </div>
+
+  <!-- Form Card -->
+  <div class="form-card">
+    <form (ngSubmit)="onSubmit()">
+      <!-- Avatar Preview -->
+      <div class="avatar-section">
+        <div class="avatar-preview">
+          {{ userData().prenom?.[0] || 'U' }}{{ userData().nom?.[0] || '' }}
+        </div>
+        <div class="avatar-info">
+          <h3>{{ userData().prenom || 'First Name' }} {{ userData().nom || 'Last Name' }}</h3>
+          <span class="role-badge" [class]="userData().role?.toLowerCase()">
+            {{ getRoleLabel(userData().role) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Form Fields -->
+      <div class="form-section">
+        <h4><span>📝</span> Personal Information</h4>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prenom">First Name <span class="required">*</span></label>
+            <input
+              type="text"
+              id="prenom"
+              [value]="userData().prenom"
+              (input)="updateField('prenom', $event)"
+              placeholder="Enter first name"
+              required>
+          </div>
+          <div class="form-group">
+            <label for="nom">Last Name <span class="required">*</span></label>
+            <input
+              type="text"
+              id="nom"
+              [value]="userData().nom"
+              (input)="updateField('nom', $event)"
+              placeholder="Enter last name"
+              required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email <span class="required">*</span></label>
+          <div class="input-icon">
+            <span>📧</span>
+            <input
+              type="email"
+              id="email"
+              [value]="userData().email"
+              (input)="updateField('email', $event)"
+              placeholder="example@email.com"
+              required>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4><span>⚙️</span> Account Settings</h4>
+
+        <div class="form-group">
+          <label for="role">Role <span class="required">*</span></label>
+          <div class="role-selector">
+            <label class="role-option" [class.selected]="userData().role === 'CLIENT'">
+              <input
+                type="radio"
+                name="role"
+                value="CLIENT"
+                [checked]="userData().role === 'CLIENT'"
+                (change)="updateField('role', $event)">
+              <span class="role-icon">🧑</span>
+              <span class="role-name">Client</span>
+            </label>
+            <label class="role-option" [class.selected]="userData().role === 'NUTRITIONNISTE'">
+              <input
+                type="radio"
+                name="role"
+                value="NUTRITIONNISTE"
+                [checked]="userData().role === 'NUTRITIONNISTE'"
+                (change)="updateField('role', $event)">
+              <span class="role-icon">🥗</span>
+              <span class="role-name">Nutritionist</span>
+            </label>
+            <label class="role-option" [class.selected]="userData().role === 'ADMIN'">
+              <input
+                type="radio"
+                name="role"
+                value="ADMIN"
+                [checked]="userData().role === 'ADMIN'"
+                (change)="updateField('role', $event)">
+              <span class="role-icon">🛡️</span>
+              <span class="role-name">Admin</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="toggle-label">
+            <span class="toggle-text">Active Account</span>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                [checked]="userData().actif"
+                (change)="updateField('actif', $event)">
+              <span class="toggle-slider"></span>
+            </div>
+            <span class="toggle-status" [class.active]="userData().actif">
+              {{ userData().actif ? 'Active' : 'Inactive' }}
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="onCancel()">
+          Cancel
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="isSubmitting() || !isFormValid()">
+          <span *ngIf="isSubmitting()">⏳ Saving...</span>
+          <span *ngIf="!isSubmitting()">
+            {{ isEditMode ? '✓ Update' : '✓ Create User' }}
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

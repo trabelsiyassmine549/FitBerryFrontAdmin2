@@ -1,0 +1,107 @@
+<div class="form-page">
+  <!-- Header -->
+  <header class="form-header">
+    <button class="back-btn" (click)="onCancel()">
+      <span>←</span> Back to Articles
+    </button>
+    <div class="header-content">
+      <div class="header-icon">📄</div>
+      <div>
+        <h1>{{ pageTitle() }}</h1>
+        <p>Write and publish your article</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification -->
+  <div *ngIf="showNotification()" class="notification" [class]="showNotification()?.type">
+    {{ showNotification()?.message }}
+  </div>
+
+  <div class="form-layout">
+    <!-- Form Card -->
+    <div class="form-card">
+      <form (ngSubmit)="onSubmit()">
+        <h2>{{ pageTitle() }}</h2>
+
+        <!-- Title Section -->
+        <div class="form-section title-section">
+          <div class="form-group">
+            <label for="titre">Titre <span class="required">*</span></label>
+            <input
+              type="text"
+              id="titre"
+              [value]="articleData().titre"
+              (input)="updateField('titre', $event)"
+              required>
+          </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="form-section">
+          <div class="form-group">
+            <label for="description">
+              Description * ({{ descriptionLength() }}/1000)
+            </label>
+            <textarea
+              id="description"
+              rows="8"
+              maxlength="1000"
+              [value]="articleData().description"
+              (input)="updateField('description', $event)"
+              required></textarea>
+          </div>
+        </div>
+
+        <!-- Media Section -->
+        <div class="form-section">
+          <div class="form-group">
+            <label for="imageURL">Image URL</label>
+            <input
+              type="url"
+              id="imageURL"
+              [value]="articleData().imageURL || ''"
+              (input)="updateField('imageURL', $event)"
+              placeholder="https://...">
+            <div *ngIf="articleData().imageURL" class="image-preview">
+              <img [src]="articleData().imageURL" alt="cover" (error)="onImageError()">
+              <button type="button" class="remove-image" (click)="removeImage()">
+                Retirer l'image
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Author Section -->
+        <div class="form-section">
+          <div class="form-group">
+            <label for="auteur">Auteur (Nutritionniste) <span class="required">*</span></label>
+            <select id="auteur" (change)="selectAuteur($event)" [value]="articleData().auteurId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let n of nutritionnistes()" [value]="n.id">
+                {{ n.prenom }} {{ n.nom }} ({{ n.specialite || 'Général' }})
+              </option>
+            </select>
+          </div>
+
+          <div *ngIf="articleData().auteurPrenom || articleData().auteurNom">
+            Auteur: {{ articleData().auteurPrenom }} {{ articleData().auteurNom }}
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="onCancel()">
+            Annuler
+          </button>
+          <button type="button" class="btn-draft" (click)="saveDraft()">
+            Sauvegarder brouillon
+          </button>
+          <button type="submit" class="btn-submit" [disabled]="isSubmitting() || !isFormValid()">
+            {{ isSubmitting() ? 'Publication...' : (isEditMode ? 'Mettre à jour' : 'Publier') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,294 @@
+<div class="admin-layout" [class.sidebar-collapsed]="!sidebarOpen()">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" role="navigation" aria-label="Sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🥗</span>
+        <span class="logo-text" *ngIf="sidebarOpen()">FitBerry</span>
+      </div>
+      <button class="toggle-btn" (click)="toggleSidebar()" aria-label="Toggle sidebar">
+        {{ sidebarOpen() ? '◀' : '▶' }}
+      </button>
+    </div>
+
+    <div class="admin-badge" *ngIf="sidebarOpen()">
+      <span>🛡️</span> Admin Panel
+    </div>
+
+    <nav class="nav-menu" aria-label="Admin navigation">
+      <button class="nav-item" [class.active]="activeTab() === 'stats'" (click)="setTab('stats')" type="button">
+        <span class="nav-icon">📊</span>
+        <span class="nav-text" *ngIf="sidebarOpen()">Statistics</span>
+      </button>
+      <button class="nav-item" [class.active]="activeTab() === 'users'" (click)="setTab('users')" type="button">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text" *ngIf="sidebarOpen()">Users</span>
+      </button>
+      <button class="nav-item" [class.active]="activeTab() === 'nutritionnistes'" (click)="setTab('nutritionnistes')" type="button">
+        <span class="nav-icon">🥗</span>
+        <span class="nav-text" *ngIf="sidebarOpen()">Nutritionists</span>
+      </button>
+      <button class="nav-item" [class.active]="activeTab() === 'articles'" (click)="setTab('articles')" type="button">
+        <span class="nav-icon">📄</span>
+        <span class="nav-text" *ngIf="sidebarOpen()">Articles</span>
+      </button>
+      <button class="nav-item" [class.active]="activeTab() === 'commentaires'" (click)="setTab('commentaires')" type="button">
+        <span class="nav-icon">💬</span>
+        <span class="nav-text" *ngIf="sidebarOpen()">Comments</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a routerLink="/" class="back-link">
+        <span>🏠</span>
+        <span *ngIf="sidebarOpen()">Back to Home</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" role="main" aria-live="polite">
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="page-info">
+        <h1>
+          <ng-container [ngSwitch]="activeTab()">
+            <span *ngSwitchCase="'stats'">📊 Dashboard</span>
+            <span *ngSwitchCase="'users'">👥 Manage Users</span>
+            <span *ngSwitchCase="'nutritionnistes'">🥗 Manage Nutritionists</span>
+            <span *ngSwitchCase="'articles'">📄 Manage Articles</span>
+            <span *ngSwitchCase="'commentaires'">💬 Manage Comments</span>
+            <span *ngSwitchCase="'create-user'">👤 Create User</span>
+            <span *ngSwitchCase="'edit-user'">✏️ Edit User</span>
+            <span *ngSwitchCase="'create-nutritionniste'">🥗 Create Nutritionist</span>
+            <span *ngSwitchCase="'edit-nutritionniste'">✏️ Edit Nutritionist</span>
+            <span *ngSwitchCase="'create-article'">📄 Create Article</span>
+            <span *ngSwitchCase="'edit-article'">✏️ Edit Article</span>
+          </ng-container>
+        </h1>
+        <p class="page-subtitle">FitBerry Administration</p>
+      </div>
+
+      <div class="top-actions">
+        <div class="search-box" *ngIf="activeTab() === 'users' || activeTab() === 'nutritionnistes' || activeTab() === 'articles'">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Search..."
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+            aria-label="Search">
+        </div>
+
+        <button class="btn-add" *ngIf="activeTab() === 'users'" (click)="navigateToCreate('user')" type="button">
+          <span>+</span> Add User
+        </button>
+        <button class="btn-add" *ngIf="activeTab() === 'nutritionnistes'" (click)="navigateToCreate('nutritionniste')" type="button">
+          <span>+</span> Add Nutritionist
+        </button>
+        <button class="btn-add" *ngIf="activeTab() === 'articles'" (click)="navigateToCreate('article')" type="button">
+          <span>+</span> Add Article
+        </button>
+      </div>
+    </header>
+
+    <!-- Notification -->
+    <div *ngIf="showNotification()" class="notification" [class]="showNotification()?.type">
+      {{ showNotification()?.message }}
+    </div>
+
+    <!-- ===== STATS TAB ===== -->
+    <section class="tab-content" *ngIf="activeTab() === 'stats'">
+      <div class="stats-grid">
+        <div class="stat-card" *ngFor="let card of statsCards()" [style.--accent]="card.color">
+          <div class="stat-icon">{{ card.icon }}</div>
+          <div class="stat-info">
+            <h3>{{ card.value }}</h3>
+            <p>{{ card.title }}</p>
+            <small>{{ card.subtitle }}</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>📈 Data Distribution</h3>
+          <div class="bar-chart">
+            <div class="bar-item">
+              <span class="bar-label">Users</span>
+              <div class="bar-container">
+                <div class="bar"
+                     [style.width.%]="getStats().totalUsers > 0 ? Math.min(getStats().totalUsers * 10, 100) : 5"
+                     style="background: linear-gradient(90deg, #CCB1F6, #a78bfa)"></div>
+              </div>
+              <span class="bar-value">{{ getStats().totalUsers }}</span>
+            </div>
+
+            <div class="bar-item">
+              <span class="bar-label">Nutritionists</span>
+              <div class="bar-container">
+                <div class="bar"
+                     [style.width.%]="getStats().totalNutritionistes > 0 ? Math.min(getStats().totalNutritionistes * 15, 100) : 5"
+                     style="background: linear-gradient(90deg, #CDE26D, #a3d14a)"></div>
+              </div>
+              <span class="bar-value">{{ getStats().totalNutritionistes }}</span>
+            </div>
+
+            <div class="bar-item">
+              <span class="bar-label">Articles</span>
+              <div class="bar-container">
+                <div class="bar"
+                     [style.width.%]="getStats().totalArticles > 0 ? Math.min(getStats().totalArticles * 5, 100) : 5"
+                     style="background: linear-gradient(90deg, #F47552, #f0634a)"></div>
+              </div>
+              <span class="bar-value">{{ getStats().totalArticles }}</span>
+            </div>
+
+            <div class="bar-item">
+              <span class="bar-label">Comments</span>
+              <div class="bar-container">
+                <div class="bar"
+                     [style.width.%]="getStats().totalCommentaires > 0 ? Math.min(getStats().totalCommentaires * 5, 100) : 5"
+                     style="background: linear-gradient(90deg, #9C27B0, #7B1FA2)"></div>
+              </div>
+              <span class="bar-value">{{ getStats().totalCommentaires }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== USERS TAB ===== -->
+    <section class="tab-content" *ngIf="activeTab() === 'users'">
+      <div class="table-wrapper">
+        <table class="data-table" role="table" aria-label="Users table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of filteredUsers()">
+              <td>#{{ user.id }}</td>
+              <td>{{ user.prenom }} {{ user.nom }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.role }}</td>
+              <td>{{ user.actif !== false ? 'Active' : 'Inactive' }}</td>
+              <td class="actions">
+                <button class="btn-icon edit" (click)="navigateToEdit('user', user.id!)" aria-label="Edit user">✏️</button>
+                <button class="btn-icon delete" (click)="deleteItem('user', user)" aria-label="Delete user">🗑️</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div *ngIf="filteredUsers().length === 0" class="empty-table">No users found</div>
+      </div>
+    </section>
+
+    <!-- ===== NUTRITIONISTS TAB ===== -->
+    <section class="tab-content" *ngIf="activeTab() === 'nutritionnistes'">
+      <div class="cards-grid">
+        <div class="nutri-card" *ngFor="let n of filteredNutris()">
+          <h4>{{ n.prenom }} {{ n.nom }}</h4>
+          <p class="specialite">{{ n.specialite || 'General Nutrition' }}</p>
+          <p>📧 {{ n.email }} | 📞 {{ n.telephone || 'Not provided' }}</p>
+          <p>📄 {{ n.nombreArticles || 0 }} published articles</p>
+          <div class="nutri-actions">
+            <button class="btn-sm edit" (click)="navigateToEdit('nutritionniste', n.id!)" type="button">✏️ Edit</button>
+            <button class="btn-sm delete" (click)="deleteItem('nutritionniste', n)" type="button">🗑️ Delete</button>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="filteredNutris().length === 0" class="empty-cards">No nutritionists found</div>
+    </section>
+
+    <!-- ===== ARTICLES TAB ===== -->
+    <section class="tab-content" *ngIf="activeTab() === 'articles'">
+      <div class="articles-grid">
+        <div class="article-card" *ngFor="let a of filteredArticles()">
+          <div class="article-body">
+            <h4>{{ a.titre }}</h4>
+            <p class="description">{{ a.description | slice:0:120 }}{{ a.description.length > 120 ? '...' : '' }}</p>
+            <p class="article-meta">👤 {{ a.auteurPrenom }} {{ a.auteurNom }}</p>
+          </div>
+          <div class="article-actions">
+            <button class="btn-sm edit" (click)="navigateToEdit('article', a.id!)" type="button">✏️</button>
+            <button class="btn-sm delete" (click)="deleteItem('article', a)" type="button">🗑️</button>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="filteredArticles().length === 0" class="empty-cards">No articles found</div>
+    </section>
+
+    <!-- ===== COMMENTS TAB ===== -->
+    <section class="tab-content" *ngIf="activeTab() === 'commentaires'">
+      <div class="table-wrapper">
+        <table class="data-table" role="table" aria-label="Comments table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Article</th>
+              <th>Comment</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let comment of getCommentaires()">
+              <td>#{{ comment.id }}</td>
+              <td>{{ comment.utilisateurNom }}</td>
+              <td>{{ getArticleTitle(comment.articleId) }}</td>
+              <td class="comment-text">{{ comment.contenu | slice:0:50 }}{{ comment.contenu.length > 50 ? '...' : '' }}</td>
+              <td>{{ formatDate(comment.dateCreation) }}</td>
+              <td class="actions">
+                <button class="btn-icon delete" (click)="deleteCommentaire(comment.id!)" aria-label="Delete comment">🗑️</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div *ngIf="getCommentaires().length === 0" class="empty-table">No comments found</div>
+      </div>
+    </section>
+
+    <!-- ===== FORM TABS ===== -->
+
+    <!-- User Form Tab -->
+    <section class="tab-content" *ngIf="activeTab() === 'create-user' || activeTab() === 'edit-user'">
+      <app-user-form
+        [user]="editingItem()"
+        [isEditMode]="activeTab() === 'edit-user'"
+        (submit)="onFormSubmit('user')"
+        (cancel)="onFormCancel('user')">
+      </app-user-form>
+    </section>
+    
+    <!-- Nutritionist Form Tab -->
+    <section class="tab-content" *ngIf="activeTab() === 'create-nutritionniste' || activeTab() === 'edit-nutritionniste'">
+      <app-nutritionniste-form
+        [nutritionniste]="editingItem()"
+        [isEditMode]="activeTab() === 'edit-nutritionniste'"
+        (submit)="onFormSubmit('nutritionniste')"
+        (cancel)="onFormCancel('nutritionniste')">
+      </app-nutritionniste-form>
+    </section>
+
+    <!-- Article Form Tab -->
+    <section class="tab-content" *ngIf="activeTab() === 'create-article' || activeTab() === 'edit-article'">
+      <app-article-form
+        [article]="editingItem()"
+        [isEditMode]="activeTab() === 'edit-article'"
+        (submit)="onFormSubmit('article')"
+        (cancel)="onFormCancel('article')">
+      </app-article-form>
+    </section>
+
+  </main>
+</div>
